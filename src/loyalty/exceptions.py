@@ -39,3 +39,12 @@ class DisputeError(LoyaltyError):
 
 class TransferError(LoyaltyError):
     pass
+
+
+class DuplicateMerchantError(LoyaltyError):
+    pass
+
+
+class MerchantNotFoundError(LoyaltyError):
+    pass
+
