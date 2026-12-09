@@ -22,6 +22,8 @@ class Statement:
     closing_balance: int
     tier: str
     tier_history: tuple[tuple[str, str, str], ...]
+    transferred_in_points: int = 0
+    milestone_reversals: int = 0
 
     def as_dict(self) -> dict[str, object]:
         return self.__dict__.copy()
@@ -36,7 +38,7 @@ class MonthlyJob:
         if month.day != 1:
             raise ValueError("monthly processing must run on the first day")
         transactions = [item.transaction for item in self.processor.transactions.values()]
-        # The order here is a business rule: tiers, then expiry, then statements.
+        # The order here is a business rule (BR-12): tiers, then expiry, then statements.
         for member in self.members.all():
             self.tiers.evaluate(member, month, transactions)
         self.ledger.settle_due(month)
@@ -63,13 +65,22 @@ class MonthlyJob:
                 bucket = self.ledger.lots[entry.lot_id].source_category.value
                 buckets[bucket] = buckets.get(bucket, 0) + entry.points_delta
         statement = Statement(
-            member_id, month, opening,
-            total(LedgerEntryType.EARN), tuple(sorted(buckets.items())), total(LedgerEntryType.MILESTONE_EARN),
-            total(LedgerEntryType.EXPIRY), total(LedgerEntryType.REDEMPTION),
-            total(LedgerEntryType.TRANSFER_OUT), total(LedgerEntryType.TRANSFER_FEE),
+            member_id,
+            month,
+            opening,
+            total(LedgerEntryType.EARN),
+            tuple(sorted(buckets.items())),
+            total(LedgerEntryType.MILESTONE_EARN),
+            total(LedgerEntryType.EXPIRY),
+            total(LedgerEntryType.REDEMPTION),
+            total(LedgerEntryType.TRANSFER_OUT),
+            total(LedgerEntryType.TRANSFER_FEE),
             total(LedgerEntryType.REFUND_ADJUSTMENT) + total(LedgerEntryType.CLAWBACK_DEBT),
-            closing, member.tier.value,
+            closing,
+            member.tier.value,
             tuple((h.effective_date.isoformat(), h.tier.value, h.reason) for h in member.tier_history),
+            transferred_in_points=total(LedgerEntryType.TRANSFER_IN),
+            milestone_reversals=total(LedgerEntryType.MILESTONE_REVERSAL),
         )
         self.statements[(member_id, month)] = statement
         return statement

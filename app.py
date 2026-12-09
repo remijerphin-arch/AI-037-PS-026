@@ -19,6 +19,7 @@ from loyalty.exceptions import LoyaltyError
 from loyalty.models.enums import MerchantCategory, RedemptionType, Tier, TransactionType
 from loyalty.models.member import Member
 from loyalty.models.transaction import Transaction
+from loyalty.statements import format_statement_report, format_tier_history
 from loyalty.web_state import ProgramState, create_program_state
 
 
@@ -148,7 +149,9 @@ def operations(program: ProgramState) -> None:
     if not ids:
         st.info("Register a member first.")
         return
-    redeem_tab, transfer_tab, monthly_tab = st.tabs(["Redeem", "Transfer", "Monthly batch"])
+    redeem_tab, dispute_tab, transfer_tab, monthly_tab = st.tabs(
+        ["Redeem", "Disputes", "Transfer", "Monthly batch"]
+    )
     with redeem_tab:
         with st.form("redeem", clear_on_submit=True):
             member_id = st.selectbox("Member", ids, key="redeem-member")
@@ -160,8 +163,41 @@ def operations(program: ProgramState) -> None:
         if submitted:
             def redeem() -> None:
                 result = program.redemptions.redeem(member_id, kind, int(points), redemption_id, when)
-                st.success(f"Redeemed {result.points:,} points. Reward value: ₹{result.value}")
+                st.success(f"Redeemed {result.points:,} points. Reward value: {result.value}")
             show_error(redeem)
+    with dispute_tab:
+        purchases = [
+            processed.transaction.transaction_id
+            for processed in program.processor.transactions.values()
+            if processed.transaction.transaction_type is TransactionType.PURCHASE
+        ]
+        if not purchases:
+            st.info("Record a purchase before opening a dispute.")
+        else:
+            with st.form("open-dispute", clear_on_submit=True):
+                dispute_id = st.text_input("Dispute ID", placeholder="DSP-1001")
+                purchase_id = st.selectbox("Disputed purchase", purchases)
+                disputed_tx = program.processor.transactions[purchase_id].transaction
+                st.caption(f"Member: {disputed_tx.member_id} · Purchase amount: ₹{disputed_tx.amount}")
+                when = st.date_input("Dispute date", value=date.today(), key="dispute-date")
+                open_submitted = st.form_submit_button("Freeze disputed points", type="primary")
+            if open_submitted:
+                def open_dispute() -> None:
+                    program.disputes.dispute(dispute_id, disputed_tx.member_id, purchase_id, when)
+                    st.success(f"Opened dispute {dispute_id} and froze points for {purchase_id}.")
+                show_error(open_dispute)
+        open_disputes = [d_id for d_id, d in program.disputes.disputes.items() if not d.resolved]
+        if open_disputes:
+            with st.form("resolve-dispute", clear_on_submit=True):
+                resolve_id = st.selectbox("Open dispute to resolve", open_disputes)
+                outcome = st.selectbox("Resolution outcome", ["FOR_MEMBER", "AGAINST_MEMBER"])
+                resolve_when = st.date_input("Resolution date", value=date.today(), key="resolve-date")
+                resolve_submitted = st.form_submit_button("Resolve dispute")
+            if resolve_submitted:
+                def resolve_dispute() -> None:
+                    rev = program.disputes.resolve(resolve_id, outcome == "FOR_MEMBER", resolve_when)
+                    st.success(f"Resolved {resolve_id} ({outcome}); reversed points: {rev:,}.")
+                show_error(resolve_dispute)
     with transfer_tab:
         with st.form("transfer", clear_on_submit=True):
             transfer_id = st.text_input("Transfer ID", placeholder="TRF-1001")
@@ -206,11 +242,13 @@ def ledger_view(program: ProgramState) -> None:
             "Date": entry.occurred_on, "Type": entry.entry_type.value, "Points": entry.points_delta,
             "Frozen": entry.frozen_delta, "Transaction": entry.transaction_id, "Lot": entry.lot_id,
         } for entry in reversed(entries)], hide_index=True, use_container_width=True)
-    st.subheader("Statement")
+    st.subheader("Statement & Tier History")
+    st.code(format_tier_history(program.members.get(member_id)), language="text")
     statement_month = st.date_input("Statement month (first day)", value=date.today().replace(day=1))
     if st.button("Generate statement"):
         def statement() -> None:
             result = program.monthly.generate_statement(member_id, statement_month)
+            st.code(format_statement_report(result), language="text")
             st.json(result.as_dict())
         show_error(statement)
 
