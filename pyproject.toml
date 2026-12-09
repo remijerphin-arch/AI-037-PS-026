@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-037-ps-026"
+version = "0.1.0"
+description = "A co-branded card loyalty points engine"
+requires-python = ">=3.10"
+dependencies = ["streamlit>=1.40"]
+
+[project.scripts]
+loyalty = "loyalty.commands.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
