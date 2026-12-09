@@ -1,0 +1,33 @@
+# AI-037-PS-026 — 5-Minute Demo Walkthrough Script (Main Flow + 2 Edge Cases)
+# Run with: python main.py --input data/demo_5min_commands.txt
+
+# 1. Register two members and map a co-brand airline partner merchant
+register DEMO-01 2025-01-01 SILVER SKY-001 SIGNATURE 2025-01-01
+register DEMO-02 2025-01-01 SILVER SKY-002 CLASSIC 2025-01-01
+merchant MER-SKYAIR BASE true "SkyAir Co-Brand Partner"
+
+# 2. Main Flow: Spend Rs 1,20,000 at Partner Merchant -> triggers 2,000 milestone bonus & GOLD tier promotion on Feb 1
+spend TX-101 DEMO-01 120000.00 MER-SKYAIR 2025-01-10
+spend TX-102 DEMO-01 140000.00 ONLINE 2025-01-20
+monthly 2025-02-01
+tier_history DEMO-01
+
+# 3. Edge Case A (EC-05): Attempt 1,000 Airline Miles redemption using unsettled current-month points / <90 day account
+redeem DEMO-01 AIRLINE_MILES 1000 RED-BLOCKED 2025-02-10
+
+# 4. Advance past 90 days (April 2025), redeem settled miles, transfer points with 2% ceiling fee, and print statement
+monthly 2025-03-01
+monthly 2025-04-01
+redeem DEMO-01 AIRLINE_MILES 1500 RED-OK 2025-04-05
+transfer TRF-01 DEMO-01 DEMO-02 1010 2025-04-06
+statement_report DEMO-01 2025-04-01
+
+# 5. Edge Case B (BR-09 / EC-08): Refund clawback after points are redeemed -> negative balance offset by future earn
+register DEMO-CLAW 2025-01-01 SILVER SKY-003 CLASSIC 2025-01-01
+spend TX-CLAW DEMO-CLAW 50000.00 BASE 2025-01-05
+monthly 2025-02-01
+redeem DEMO-CLAW STATEMENT_CREDIT 500 RED-DRAIN 2025-02-10
+refund RF-DAY85 DEMO-CLAW 50000.00 TX-CLAW 2025-03-31
+balance DEMO-CLAW 2025-03-31
+spend TX-OFFSET DEMO-CLAW 20000.00 BASE 2025-04-02
+balance DEMO-CLAW 2025-04-02

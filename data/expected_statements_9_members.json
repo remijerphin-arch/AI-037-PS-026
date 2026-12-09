@@ -1,0 +1,328 @@
+{
+  "MEM-1001": {
+    "clawed_back_points": 0,
+    "closing_balance": 111071,
+    "earned_points": 0,
+    "earned_points_by_bucket": [],
+    "expired_points": 0,
+    "member_id": "MEM-1001",
+    "milestone_bonuses": 0,
+    "milestone_reversals": 0,
+    "opening_balance": 111071,
+    "redeemed_points": 0,
+    "statement_month": "2026-05-01",
+    "tier": "PLATINUM",
+    "tier_history": [
+      [
+        "2023-01-01",
+        "SILVER",
+        "registration"
+      ],
+      [
+        "2023-03-01",
+        "GOLD",
+        "spend promotion"
+      ],
+      [
+        "2024-03-01",
+        "PLATINUM",
+        "spend promotion"
+      ]
+    ],
+    "transfer_fees": 0,
+    "transferred_in_points": 0,
+    "transferred_points": 0
+  },
+  "MEM-1002": {
+    "clawed_back_points": 0,
+    "closing_balance": 110585,
+    "earned_points": 0,
+    "earned_points_by_bucket": [],
+    "expired_points": 0,
+    "member_id": "MEM-1002",
+    "milestone_bonuses": 0,
+    "milestone_reversals": 0,
+    "opening_balance": 110585,
+    "redeemed_points": 0,
+    "statement_month": "2026-05-01",
+    "tier": "PLATINUM",
+    "tier_history": [
+      [
+        "2023-01-01",
+        "SILVER",
+        "registration"
+      ],
+      [
+        "2023-03-01",
+        "GOLD",
+        "spend promotion"
+      ],
+      [
+        "2024-03-01",
+        "PLATINUM",
+        "spend promotion"
+      ]
+    ],
+    "transfer_fees": 0,
+    "transferred_in_points": 0,
+    "transferred_points": 0
+  },
+  "MEM-1003": {
+    "clawed_back_points": 0,
+    "closing_balance": 86867,
+    "earned_points": 0,
+    "earned_points_by_bucket": [],
+    "expired_points": 0,
+    "member_id": "MEM-1003",
+    "milestone_bonuses": 0,
+    "milestone_reversals": 0,
+    "opening_balance": 86867,
+    "redeemed_points": 0,
+    "statement_month": "2026-05-01",
+    "tier": "PLATINUM",
+    "tier_history": [
+      [
+        "2023-01-01",
+        "GOLD",
+        "registration"
+      ],
+      [
+        "2023-04-01",
+        "SILVER",
+        "three consecutive evaluations below threshold"
+      ],
+      [
+        "2023-11-01",
+        "GOLD",
+        "spend promotion"
+      ],
+      [
+        "2024-08-01",
+        "PLATINUM",
+        "spend promotion"
+      ]
+    ],
+    "transfer_fees": 0,
+    "transferred_in_points": 0,
+    "transferred_points": 0
+  },
+  "MEM-1004": {
+    "clawed_back_points": 0,
+    "closing_balance": 62353,
+    "earned_points": 0,
+    "earned_points_by_bucket": [],
+    "expired_points": 0,
+    "member_id": "MEM-1004",
+    "milestone_bonuses": 0,
+    "milestone_reversals": 0,
+    "opening_balance": 62353,
+    "redeemed_points": 0,
+    "statement_month": "2026-05-01",
+    "tier": "PLATINUM",
+    "tier_history": [
+      [
+        "2023-01-01",
+        "PLATINUM",
+        "registration"
+      ],
+      [
+        "2023-04-01",
+        "SILVER",
+        "three consecutive evaluations below threshold"
+      ],
+      [
+        "2023-12-01",
+        "GOLD",
+        "spend promotion"
+      ],
+      [
+        "2024-10-01",
+        "PLATINUM",
+        "spend promotion"
+      ]
+    ],
+    "transfer_fees": 0,
+    "transferred_in_points": 0,
+    "transferred_points": 0
+  },
+  "MEM-1005": {
+    "clawed_back_points": 0,
+    "closing_balance": 95316,
+    "earned_points": 0,
+    "earned_points_by_bucket": [],
+    "expired_points": 0,
+    "member_id": "MEM-1005",
+    "milestone_bonuses": 0,
+    "milestone_reversals": 0,
+    "opening_balance": 95316,
+    "redeemed_points": 0,
+    "statement_month": "2026-05-01",
+    "tier": "PLATINUM",
+    "tier_history": [
+      [
+        "2023-01-01",
+        "SILVER",
+        "registration"
+      ],
+      [
+        "2023-12-01",
+        "GOLD",
+        "spend promotion"
+      ],
+      [
+        "2024-09-01",
+        "PLATINUM",
+        "spend promotion"
+      ]
+    ],
+    "transfer_fees": 0,
+    "transferred_in_points": 0,
+    "transferred_points": 0
+  },
+  "MEM-1006": {
+    "clawed_back_points": 0,
+    "closing_balance": 82862,
+    "earned_points": 0,
+    "earned_points_by_bucket": [],
+    "expired_points": 0,
+    "member_id": "MEM-1006",
+    "milestone_bonuses": 0,
+    "milestone_reversals": 0,
+    "opening_balance": 82862,
+    "redeemed_points": 0,
+    "statement_month": "2026-05-01",
+    "tier": "PLATINUM",
+    "tier_history": [
+      [
+        "2023-01-01",
+        "GOLD",
+        "registration"
+      ],
+      [
+        "2023-04-01",
+        "SILVER",
+        "three consecutive evaluations below threshold"
+      ],
+      [
+        "2023-11-01",
+        "GOLD",
+        "spend promotion"
+      ],
+      [
+        "2024-09-01",
+        "PLATINUM",
+        "spend promotion"
+      ]
+    ],
+    "transfer_fees": 0,
+    "transferred_in_points": 0,
+    "transferred_points": 0
+  },
+  "MEM-1007": {
+    "clawed_back_points": 0,
+    "closing_balance": 78030,
+    "earned_points": 0,
+    "earned_points_by_bucket": [],
+    "expired_points": 0,
+    "member_id": "MEM-1007",
+    "milestone_bonuses": 0,
+    "milestone_reversals": 0,
+    "opening_balance": 78030,
+    "redeemed_points": 0,
+    "statement_month": "2026-05-01",
+    "tier": "PLATINUM",
+    "tier_history": [
+      [
+        "2023-01-01",
+        "SILVER",
+        "registration"
+      ],
+      [
+        "2024-01-01",
+        "GOLD",
+        "spend promotion"
+      ],
+      [
+        "2024-10-01",
+        "PLATINUM",
+        "spend promotion"
+      ]
+    ],
+    "transfer_fees": 0,
+    "transferred_in_points": 0,
+    "transferred_points": 0
+  },
+  "MEM-1008": {
+    "clawed_back_points": 0,
+    "closing_balance": 81770,
+    "earned_points": 0,
+    "earned_points_by_bucket": [],
+    "expired_points": 0,
+    "member_id": "MEM-1008",
+    "milestone_bonuses": 0,
+    "milestone_reversals": 0,
+    "opening_balance": 81770,
+    "redeemed_points": 0,
+    "statement_month": "2026-05-01",
+    "tier": "PLATINUM",
+    "tier_history": [
+      [
+        "2023-01-01",
+        "PLATINUM",
+        "registration"
+      ],
+      [
+        "2023-04-01",
+        "SILVER",
+        "three consecutive evaluations below threshold"
+      ],
+      [
+        "2023-12-01",
+        "GOLD",
+        "spend promotion"
+      ],
+      [
+        "2024-10-01",
+        "PLATINUM",
+        "spend promotion"
+      ]
+    ],
+    "transfer_fees": 0,
+    "transferred_in_points": 0,
+    "transferred_points": 0
+  },
+  "MEM-1009": {
+    "clawed_back_points": 0,
+    "closing_balance": 91319,
+    "earned_points": 0,
+    "earned_points_by_bucket": [],
+    "expired_points": 0,
+    "member_id": "MEM-1009",
+    "milestone_bonuses": 0,
+    "milestone_reversals": 0,
+    "opening_balance": 91319,
+    "redeemed_points": 0,
+    "statement_month": "2026-05-01",
+    "tier": "PLATINUM",
+    "tier_history": [
+      [
+        "2023-01-01",
+        "SILVER",
+        "registration"
+      ],
+      [
+        "2023-12-01",
+        "GOLD",
+        "spend promotion"
+      ],
+      [
+        "2024-06-01",
+        "PLATINUM",
+        "spend promotion"
+      ]
+    ],
+    "transfer_fees": 0,
+    "transferred_in_points": 0,
+    "transferred_points": 0
+  }
+}

@@ -1,0 +1,17 @@
+merchant_id,category,is_partner,name
+MER-SKYAIR,PARTNER,true,SkyAir Co-Brand Airlines
+MER-GRANDHOTEL,BASE,true,Grand Partner Hotels
+MER-DUTYFREE,ONLINE,true,Partner Airport DutyFree
+MER-AMAZON,ONLINE,false,Amazon India Marketplace
+MER-FLIPKART,ONLINE,false,Flipkart Online Retail
+MER-SWIGGY,ONLINE,false,Swiggy Food Delivery
+MER-RELIANCE,BASE,false,Reliance Smart Retail
+MER-CROMA,BASE,false,Croma Electronics
+MER-APOLLO,BASE,false,Apollo Pharmacy
+MER-TAJDINING,BASE,false,Taj Fine Dining
+MER-DECATHLON,BASE,false,Decathlon Sports
+MER-IOCL-FUEL,FUEL,false,IndianOil Fuel Station
+MER-RENTPAY,RENT,false,NoBroker Rent Pay
+MER-WALLET,WALLET_LOAD,false,Digital Wallet Topup
+MER-EMICONV,EMI_CONVERSION,false,Card EMI Conversion
+MER-GOVTTAX,GOVERNMENT,false,Income Tax Portal

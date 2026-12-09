@@ -1,0 +1,165 @@
+=== MONTHLY STATEMENT | Member: MEM-1001 | Month: 2026-05 ===
+Tier               : PLATINUM
+Opening Balance    : 111071
+Earned Points      : 0 (Buckets: NONE)
+Milestone Bonuses  : 0
+Milestone Reversals: 0
+Transferred In     : 0
+Expired Points     : 0
+Redeemed Points    : 0
+Transferred Out    : 0
+Transfer Fees      : 0
+Clawed Back Points : 0
+Closing Balance    : 111071
+Tier History:
+  - 2023-01-01: SILVER (registration)
+  - 2023-03-01: GOLD (spend promotion)
+  - 2024-03-01: PLATINUM (spend promotion)
+
+=== MONTHLY STATEMENT | Member: MEM-1002 | Month: 2026-05 ===
+Tier               : PLATINUM
+Opening Balance    : 110585
+Earned Points      : 0 (Buckets: NONE)
+Milestone Bonuses  : 0
+Milestone Reversals: 0
+Transferred In     : 0
+Expired Points     : 0
+Redeemed Points    : 0
+Transferred Out    : 0
+Transfer Fees      : 0
+Clawed Back Points : 0
+Closing Balance    : 110585
+Tier History:
+  - 2023-01-01: SILVER (registration)
+  - 2023-03-01: GOLD (spend promotion)
+  - 2024-03-01: PLATINUM (spend promotion)
+
+=== MONTHLY STATEMENT | Member: MEM-1003 | Month: 2026-05 ===
+Tier               : PLATINUM
+Opening Balance    : 86867
+Earned Points      : 0 (Buckets: NONE)
+Milestone Bonuses  : 0
+Milestone Reversals: 0
+Transferred In     : 0
+Expired Points     : 0
+Redeemed Points    : 0
+Transferred Out    : 0
+Transfer Fees      : 0
+Clawed Back Points : 0
+Closing Balance    : 86867
+Tier History:
+  - 2023-01-01: GOLD (registration)
+  - 2023-04-01: SILVER (three consecutive evaluations below threshold)
+  - 2023-11-01: GOLD (spend promotion)
+  - 2024-08-01: PLATINUM (spend promotion)
+
+=== MONTHLY STATEMENT | Member: MEM-1004 | Month: 2026-05 ===
+Tier               : PLATINUM
+Opening Balance    : 62353
+Earned Points      : 0 (Buckets: NONE)
+Milestone Bonuses  : 0
+Milestone Reversals: 0
+Transferred In     : 0
+Expired Points     : 0
+Redeemed Points    : 0
+Transferred Out    : 0
+Transfer Fees      : 0
+Clawed Back Points : 0
+Closing Balance    : 62353
+Tier History:
+  - 2023-01-01: PLATINUM (registration)
+  - 2023-04-01: SILVER (three consecutive evaluations below threshold)
+  - 2023-12-01: GOLD (spend promotion)
+  - 2024-10-01: PLATINUM (spend promotion)
+
+=== MONTHLY STATEMENT | Member: MEM-1005 | Month: 2026-05 ===
+Tier               : PLATINUM
+Opening Balance    : 95316
+Earned Points      : 0 (Buckets: NONE)
+Milestone Bonuses  : 0
+Milestone Reversals: 0
+Transferred In     : 0
+Expired Points     : 0
+Redeemed Points    : 0
+Transferred Out    : 0
+Transfer Fees      : 0
+Clawed Back Points : 0
+Closing Balance    : 95316
+Tier History:
+  - 2023-01-01: SILVER (registration)
+  - 2023-12-01: GOLD (spend promotion)
+  - 2024-09-01: PLATINUM (spend promotion)
+
+=== MONTHLY STATEMENT | Member: MEM-1006 | Month: 2026-05 ===
+Tier               : PLATINUM
+Opening Balance    : 82862
+Earned Points      : 0 (Buckets: NONE)
+Milestone Bonuses  : 0
+Milestone Reversals: 0
+Transferred In     : 0
+Expired Points     : 0
+Redeemed Points    : 0
+Transferred Out    : 0
+Transfer Fees      : 0
+Clawed Back Points : 0
+Closing Balance    : 82862
+Tier History:
+  - 2023-01-01: GOLD (registration)
+  - 2023-04-01: SILVER (three consecutive evaluations below threshold)
+  - 2023-11-01: GOLD (spend promotion)
+  - 2024-09-01: PLATINUM (spend promotion)
+
+=== MONTHLY STATEMENT | Member: MEM-1007 | Month: 2026-05 ===
+Tier               : PLATINUM
+Opening Balance    : 78030
+Earned Points      : 0 (Buckets: NONE)
+Milestone Bonuses  : 0
+Milestone Reversals: 0
+Transferred In     : 0
+Expired Points     : 0
+Redeemed Points    : 0
+Transferred Out    : 0
+Transfer Fees      : 0
+Clawed Back Points : 0
+Closing Balance    : 78030
+Tier History:
+  - 2023-01-01: SILVER (registration)
+  - 2024-01-01: GOLD (spend promotion)
+  - 2024-10-01: PLATINUM (spend promotion)
+
+=== MONTHLY STATEMENT | Member: MEM-1008 | Month: 2026-05 ===
+Tier               : PLATINUM
+Opening Balance    : 81770
+Earned Points      : 0 (Buckets: NONE)
+Milestone Bonuses  : 0
+Milestone Reversals: 0
+Transferred In     : 0
+Expired Points     : 0
+Redeemed Points    : 0
+Transferred Out    : 0
+Transfer Fees      : 0
+Clawed Back Points : 0
+Closing Balance    : 81770
+Tier History:
+  - 2023-01-01: PLATINUM (registration)
+  - 2023-04-01: SILVER (three consecutive evaluations below threshold)
+  - 2023-12-01: GOLD (spend promotion)
+  - 2024-10-01: PLATINUM (spend promotion)
+
+=== MONTHLY STATEMENT | Member: MEM-1009 | Month: 2026-05 ===
+Tier               : PLATINUM
+Opening Balance    : 91319
+Earned Points      : 0 (Buckets: NONE)
+Milestone Bonuses  : 0
+Milestone Reversals: 0
+Transferred In     : 0
+Expired Points     : 0
+Redeemed Points    : 0
+Transferred Out    : 0
+Transfer Fees      : 0
+Clawed Back Points : 0
+Closing Balance    : 91319
+Tier History:
+  - 2023-01-01: SILVER (registration)
+  - 2023-12-01: GOLD (spend promotion)
+  - 2024-06-01: PLATINUM (spend promotion)
