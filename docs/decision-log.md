@@ -1,22 +1,24 @@
-# Decision Log
+# Decision Log — AI-037-PS-026
 
 | ID | Decision | Rationale |
 | --- | --- | --- |
-| D-01 | Use only the standard library at runtime; pytest is an optional test dependency. | Keeps the core small and portable for a capstone project. |
-| D-02 | Store money as `Decimal`; reject floats at transaction boundaries. | Prevents binary floating-point representation errors. |
-| D-03 | Partner/online rates are total rates including base earn. The accelerated component is total points minus base points after multiplier and flooring. | Allows BR-03 to cap only the category increment while leaving base earn uncapped. |
-| D-04 | Apply each monthly cap as transactions are processed; refunds do not reopen cap capacity. | Preserves deterministic transaction-order cap decisions. |
-| D-05 | Tier spend includes all purchase categories and is net of refunds against their original purchases. The 12-month window includes its start date and excludes the evaluation date. | The prompt does not define a separate tier-eligible category list or endpoint convention. |
-| D-06 | Demotion changes to the tier implied by current spend after three consecutive monthly evaluations below the current tier threshold. Missing evaluation months reset the streak. | Makes grace-period behavior deterministic when evaluations are run late. |
-| D-07 | Milestone rewards are unique per card year. A reward can be revoked within 30 days only if unsettled and wholly available; a revoked threshold is not awarded again that year. | Gives operational meaning to “unpaid” and “do not award repeatedly.” |
-| D-08 | Refunds reverse ordinary points proportionally to refunded purchase value, rounded down cumulatively, only from points still available in the original earning lot. | Provides an auditable refund adjustment without permitting negative balances. |
-| D-09 | Point lots expire in first-of-month batches after 36 months; redemption is FIFO from eligible lots. | Part 2 defines both the expiry period and lot-level eligibility. |
-| D-10 | The CLI accepts deterministic command files and produces monthly statements. | Part 2 requires file-driven command processing and exact-comparison output. |
+| D-01 | Keep the core loyalty engine dependency-free on Python 3.10+ standard library (`streamlit` isolated to `app.py`, `pytest` for test execution). | Keeps domain services lightweight, deterministic, and portable for CLI/file evaluation. |
+| D-02 | Store all rupee amounts as `Decimal` and reject `float` inputs at domain boundaries; store all point quantities as exact `int`. | Eliminates binary floating-point rounding drift around ₹99.99 / ₹100.00 and ₹2,49,999 / ₹2,50,000 thresholds. |
+| D-03 | Treat `PARTNER` (5 pts/₹100) and `ONLINE` (2 pts/₹100) as total earn rates inclusive of 1 pt/₹100 base earn, computing accelerated earn as `total_points - base_points` after tier multiplication and flooring. | Allows `BR-03` to cap only the category-accelerated increment at 10,000 pts/month while leaving base earn uncapped. |
+| D-04 | Evaluate the 10,000-point monthly accelerated cap strictly in transaction processing order and do not reopen consumed cap on subsequent refunds. | Guarantees deterministic, replayable transaction-order cap outcomes and prevents refund-cycling cap abuse. |
+| D-05 | Include all purchase categories (including zero-earn categories like `FUEL` and `RENT`) net of refunds in card-year milestone and trailing 12-month `[eval_date - 12m, eval_date)` tier spend windows. | Zero-earn exclusions restrict point accrual (`BR-01`), whereas card spend volume reflects total net customer spend. |
+| D-06 | Apply tier promotions immediately on the 1st-of-month evaluation, while requiring 3 consecutive monthly evaluations below the current tier threshold for demotion (resetting streak if evaluations are skipped). | Implements `BR-05` grace protection deterministically without hidden wall-clock state. |
+| D-07 | Define an "unpaid" revocable milestone (`BR-04`) as a milestone lot whose full bonus remains unconsumed and unfrozen within `0 <= (refund_date - credited_on).days <= 30`, even across calendar-month boundaries. | Ensures cross-month refunds within 30 days properly revoke unspent milestone bonuses while protecting >30-day or already-spent awards. |
+| D-08 | Recompute refund clawbacks (`0 <= days <= 90`) proportionally from the original `ProcessedTransaction.awarded_points` (preserving historical tier at spend) and record shortfalls as negative-balance `CLAWBACK_DEBT` offset automatically by future earnings via `DEBT_OFFSET`. | Satisfies `BR-09` historical-tier clawback and negative-balance recovery while keeping every lot balance non-negative and auditable. |
+| D-09 | Track every earning event as an independent `PointLot` expiring on the 1st of the month 36 months after the earning month, and consume settled, unfrozen, unexpired lots FIFO by `(expiry_date, earned_date, lot_id)`. | Satisfies `BR-06` monthly batch expiry and `BR-08` oldest-points-first consumption with unsettled current-month isolation. |
+| D-10 | Reset `expiry_date` to `demotion_month + 36 months` on **all** remaining held lots of a member upon demotion from `PLATINUM`, regardless of which tier originally earned the lot. | Prevents 40-month-old pre-Platinum lots protected during `PLATINUM` tenure (`EC-04`) from expiring prematurely on the demotion batch run. |
+| D-11 | Freeze disputed transaction lots against both FIFO consumption and monthly batch expiry; on `AGAINST_MEMBER` resolution, record a compensating refund that claws back historical points and reduces net spend. | Keeps `BR-10` dispute losses consistent with `BR-09` refund clawbacks across ledger balances, milestones, and tier spend. |
+| D-12 | Deduct the 2% ceiling-rounded transfer fee (`ROUND_CEILING`) from the sender's eligible settled lots as a distinct `TRANSFER_FEE` ledger entry while preserving each transferred lot's original `expiry_date` for the recipient. | Makes sender balance requirements (`points + fee`) explicit and auditable while enforcing `BR-11` expiry preservation. |
+| D-13 | Enforce the 20,000-point annual transfer cap against the sender's card-year window (`card_year_start`), allowing capacity to reset cleanly on the card-year anniversary boundary (`EC-07`). | Aligns annual transfer limits with member-specific card-year accounting rather than arbitrary calendar years. |
+| D-14 | Execute `MonthlyJob.run()` strictly in `Tier Evaluation -> Settlement & Point Expiry -> Statement Generation` order on the 1st of the month. | Ensures members promoted to `PLATINUM` on the 1st gain immediate expiry protection and demoted members re-clock before `expire()` runs (`BR-12`). |
+| D-15 | Resolve merchant-category mappings and partner flags (`MerchantDirectory`) so `is_partner=True` upgrades eligible categories to `PARTNER` while zero-earn excluded categories (`FUEL`, `RENT`, etc.) always remain zero-earn. | Prevents partner flags on excluded payment types (e.g., co-brand fuel or tax portals) from bypassing `BR-01` exclusions. |
+| D-16 | Provide both machine-comparable sorted JSON (`statement`) and human-readable statement & tier-history reports (`statement_report`, `tier_history`) from the same immutable `Statement` snapshot. | Supports exact automated test comparison as well as clear CLI/demo inspection without duplicating calculation logic. |
 
 ## Repository Review
 
-Reviewed the three repositories named in the project prompt. Their public
-documentation informed the high-level choices around exact arithmetic,
-idempotency, append-only reversal entries, and separation of domain operations
-from I/O. This project contains an original implementation and does not copy
-their source code.
+Reviewed the public documentation of the reference loyalty repositories for high-level patterns around exact decimal arithmetic, idempotency, append-only compensating ledger entries, and separation of domain logic from I/O. All code in `AI-037-PS-026` is an original implementation written for PS-026.
