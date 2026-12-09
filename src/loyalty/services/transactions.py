@@ -194,7 +194,7 @@ class TransactionProcessor:
             elif state is not None and not state.revoked and spend < threshold:
                 lot = self.ledger.lots[state.lot_id]
                 within_window = 0 <= (as_of - state.credited_on).days <= 30
-                unpaid = not lot.settled and lot.remaining_points == state.points and lot.frozen_points == 0
+                unpaid = lot.remaining_points == state.points and lot.frozen_points == 0
                 if within_window and unpaid:
                     self.ledger.adjust(
                         state.lot_id,

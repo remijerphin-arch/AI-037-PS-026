@@ -5,9 +5,9 @@ from datetime import date
 from decimal import Decimal, ROUND_CEILING
 
 from loyalty.exceptions import DisputeError, InsufficientPointsError, InvalidRedemptionError, TransferError
-from loyalty.models.enums import LedgerEntryType, RedemptionType, TransactionType, Tier
+from loyalty.models.enums import LedgerEntryType, RedemptionType, TransactionType
 from loyalty.models.ledger import PointLot
-from loyalty.models.transaction import Transaction
+from loyalty.models.transaction import ProcessedTransaction, Transaction
 from loyalty.rules.dates import card_year_start
 
 
@@ -60,7 +60,9 @@ class _Dispute:
     member_id: str
     transaction_id: str
     frozen: list[tuple[str, int]]
+    disputed_on: date
     resolved: bool = False
+    resolved_for_member: bool | None = None
 
 
 class DisputeService:
@@ -72,17 +74,32 @@ class DisputeService:
         if dispute_id in self.disputes:
             raise DisputeError(f"duplicate dispute id: {dispute_id}")
         processed = self.processor.transactions.get(transaction_id)
-        if not processed or processed.transaction.member_id != member_id or processed.transaction.transaction_type is not TransactionType.PURCHASE:
+        if (
+            not processed
+            or processed.transaction.member_id != member_id
+            or processed.transaction.transaction_type is not TransactionType.PURCHASE
+        ):
             raise DisputeError("dispute must reference a member purchase")
+        if when < processed.transaction.transaction_date:
+            raise DisputeError("dispute date cannot precede purchase date")
+        for existing in self.disputes.values():
+            if existing.transaction_id == transaction_id and (
+                not existing.resolved or existing.resolved_for_member is False
+            ):
+                raise DisputeError("transaction already has an open or clawed-back dispute")
+
         frozen: list[tuple[str, int]] = []
-        associated = [lot for lot in self.processor.ledger.lots.values()
-                      if lot.member_id == member_id and lot.original_earning_transaction == transaction_id]
+        associated = [
+            lot
+            for lot in self.processor.ledger.lots.values()
+            if lot.member_id == member_id and lot.original_earning_transaction == transaction_id
+        ]
         for lot in associated:
             points = lot.remaining_points - lot.frozen_points
             if points:
                 self.processor.ledger.freeze(lot.lot_id, points, dispute_id, when)
                 frozen.append((lot.lot_id, points))
-        self.disputes[dispute_id] = _Dispute(member_id, transaction_id, frozen)
+        self.disputes[dispute_id] = _Dispute(member_id, transaction_id, frozen, when)
 
     def resolve(self, dispute_id: str, for_member: bool, when: date) -> int:
         state = self.disputes.get(dispute_id)
@@ -90,6 +107,9 @@ class DisputeService:
             raise DisputeError("dispute not found")
         if state.resolved:
             raise DisputeError("dispute has already been resolved")
+        if when < state.disputed_on:
+            raise DisputeError("resolution date cannot precede dispute date")
+
         if for_member:
             for lot_id, points in state.frozen:
                 lot = self.processor.ledger.lots[lot_id]
@@ -99,13 +119,43 @@ class DisputeService:
         else:
             purchase = self.processor._purchases[state.transaction_id]
             original = purchase.result.transaction
-            # The dispute outcome is a compensating refund and intentionally
-            # uses the original earned-point calculation, including tier.
-            refund = Transaction(f"resolve:{dispute_id}", state.member_id, when, original.amount,
-                                 transaction_type=TransactionType.REFUND, reference_transaction_id=original.transaction_id)
-            purchase.refunded_amount = original.amount
-            reversed_points = self.processor._reverse_purchase_points(purchase, refund)
+            remaining_amount = original.amount - purchase.refunded_amount
+            if remaining_amount > Decimal("0"):
+                # BR-10: Resolved against member applies refund clawback at historical tier
+                # and reduces net spend for card-year milestones and rolling tier checks.
+                refund = Transaction(
+                    f"resolve:{dispute_id}",
+                    state.member_id,
+                    when,
+                    remaining_amount,
+                    transaction_type=TransactionType.REFUND,
+                    reference_transaction_id=original.transaction_id,
+                )
+                purchase.refunded_amount = original.amount
+                reversed_points = self.processor._reverse_purchase_points(purchase, refund)
+                member = self.processor.members.get(state.member_id)
+                self.processor.transactions[refund.transaction_id] = ProcessedTransaction(
+                    refund,
+                    member.tier,
+                    0,
+                    0,
+                    0,
+                    reversed_points=reversed_points,
+                )
+                original_card_year = card_year_start(
+                    original.transaction_date, member.card_year_start_date
+                )
+                self.processor._update_milestones(member, when, original_card_year)
+            else:
+                reversed_points = 0
+            # Release any residual frozen milestone lots tied to this purchase if still frozen.
+            for lot_id, points in state.frozen:
+                lot = self.processor.ledger.lots[lot_id]
+                if lot.frozen_points:
+                    self.processor.ledger.unfreeze(lot_id, min(points, lot.frozen_points), dispute_id, when)
+
         state.resolved = True
+        state.resolved_for_member = for_member
         return reversed_points
 
 
@@ -118,6 +168,8 @@ class TransferService:
     def transfer(self, transfer_id: str, sender_id: str, recipient_id: str, points: int, when: date) -> int:
         if transfer_id in self.transfer_ids:
             raise TransferError(f"duplicate transfer id: {transfer_id}")
+        if sender_id == recipient_id:
+            raise TransferError("sender and recipient must be distinct members")
         sender, recipient = self.members.get(sender_id), self.members.get(recipient_id)
         if sender.programme_id != recipient.programme_id:
             raise TransferError("members must belong to the same programme")
@@ -129,11 +181,21 @@ class TransferService:
             raise TransferError("card-year transfer limit is 20,000 points")
         fee = int((Decimal(points) * Decimal("0.02")).to_integral_value(rounding=ROUND_CEILING))
         self.ledger.settle_due(when)
-        candidates = sorted((lot for lot in self.ledger.lots.values()
-                             if lot.member_id == sender_id and lot.settled and lot.expiry_date > when
-                             and lot.remaining_points > lot.frozen_points),
-                            key=lambda lot: (lot.expiry_date, lot.earned_date, lot.lot_id))
-        if sum(l.remaining_points - l.frozen_points for l in candidates) - self.ledger.debt(sender_id) < points + fee:
+        candidates = sorted(
+            (
+                lot
+                for lot in self.ledger.lots.values()
+                if lot.member_id == sender_id
+                and lot.settled
+                and lot.expiry_date > when
+                and lot.remaining_points > lot.frozen_points
+            ),
+            key=lambda lot: (lot.expiry_date, lot.earned_date, lot.lot_id),
+        )
+        if (
+            sum(l.remaining_points - l.frozen_points for l in candidates) - self.ledger.debt(sender_id)
+            < points + fee
+        ):
             raise InsufficientPointsError("not enough eligible points for transfer and fee")
         left = points
         number = 0
@@ -143,10 +205,22 @@ class TransferService:
                 continue
             self.ledger.adjust(lot.lot_id, -amount, LedgerEntryType.TRANSFER_OUT, transfer_id, when)
             number += 1
-            self.ledger.record_earning(PointLot(
-                f"TRANSFER-{transfer_id}-{number}", recipient_id, lot.original_earning_transaction,
-                amount, 0, lot.earned_date, lot.expiry_date, lot.tier_at_earning, True, 0, lot.source_category,
-            ), LedgerEntryType.TRANSFER_IN)
+            self.ledger.record_earning(
+                PointLot(
+                    f"TRANSFER-{transfer_id}-{number}",
+                    recipient_id,
+                    lot.original_earning_transaction,
+                    amount,
+                    0,
+                    lot.earned_date,
+                    lot.expiry_date,
+                    lot.tier_at_earning,
+                    True,
+                    0,
+                    lot.source_category,
+                ),
+                LedgerEntryType.TRANSFER_IN,
+            )
             left -= amount
             if not left:
                 break

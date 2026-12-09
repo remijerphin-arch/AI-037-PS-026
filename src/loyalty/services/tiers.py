@@ -60,9 +60,9 @@ class TierManager:
         if member.tier is not previous_tier:
             member.tier_history.append(TierHistoryEntry(evaluation_date, member.tier, reason))
             if previous_tier is Tier.PLATINUM and member.tier is not Tier.PLATINUM and self.ledger:
-                # Platinum-earned, still-held points get a new 36-month clock.
+                # BR-06: On demotion from PLATINUM, all remaining held points get a fresh 36-month clock.
                 for lot in self.ledger.lots.values():
-                    if lot.member_id == member.member_id and lot.tier_at_earning is Tier.PLATINUM and lot.remaining_points:
+                    if lot.member_id == member.member_id and lot.remaining_points > 0:
                         lot.expiry_date = add_months(evaluation_date, 36)
         self._last_evaluation[member.member_id] = evaluation_date
         return member.tier
